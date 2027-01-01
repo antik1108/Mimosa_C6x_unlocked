@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mimosa C6x PtP Setup Portal">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f6b5c"/>
+      <stop offset="1" stop-color="#1d4e89"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <circle cx="17" cy="32" r="7" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="47" cy="32" r="7" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <path d="M24 32h16" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28 25c2.5 3 2.5 11 0 14M36 25c-2.5 3-2.5 11 0 14" fill="none" stroke="#bdebe0" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

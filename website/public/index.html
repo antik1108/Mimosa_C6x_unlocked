@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local setup portal for a Mimosa C6x point-to-point link: plan IPs, generate router and radio steps, and run read-only network diagnostics from either side of the link.">
+  <title>Mimosa C6x PtP Setup Portal</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="favicon.svg" alt="" width="40" height="40">
+      <div>
+        <p class="eyebrow">Local-first field companion</p>
+        <h1>Mimosa C6x PtP Setup Portal</h1>
+      </div>
+    </div>
+    <div id="backendStatus" class="status-pill checking" role="status">Checking portal backend…</div>
+  </header>
+
+  <nav class="tabs" aria-label="Portal sections">
+    <button type="button" class="tab-btn active" data-tab="overview" aria-selected="true">Overview</button>
+    <button type="button" class="tab-btn" data-tab="wizard" aria-selected="false">Setup wizard</button>
+    <button type="button" class="tab-btn" data-tab="checks" aria-selected="false">Live checks</button>
+    <button type="button" class="tab-btn" data-tab="output" aria-selected="false">Config output</button>
+    <button type="button" class="tab-btn" data-tab="guide" aria-selected="false">Step-by-step</button>
+  </nav>
+
+  <main id="main">
+    <section id="tab-overview" class="tab-panel active" aria-labelledby="overview-title">
+      <div class="hero card">
+        <div class="hero-copy">
+          <span class="badge">No credentials stored · works on any router</span>
+          <h2 id="overview-title">Bring up a C6x point-to-point link from either side.</h2>
+          <p>
+            Open the router-hosted copy at <code>http://&lt;router-lan-ip&gt;/ptp/</code>
+            (no manual server needed), or run the same page from a laptop at
+            <code>http://&lt;host-ip&gt;:8080/</code>. Build a non-secret IP and radio plan,
+            copy the router and radio steps, and run live read-only checks. A static hosted
+            copy (for example GitHub Pages) also works for planning; live checks use the
+            router-hosted diagnostics or the local Python server.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn primary" data-goto="wizard">Open setup wizard</button>
+            <button type="button" class="btn" data-goto="checks">Run live checks</button>
+            <button type="button" class="btn ghost" data-goto="guide">See every step</button>
+          </div>
+        </div>
+        <div class="hero-side">
+          <h3>Open this portal from either side</h3>
+          <p class="hint">
+            Router-hosted, static-hosted, or local-server URLs detected for this page:
+          </p>
+          <ul id="portalUrls" class="url-list">
+            <li class="muted">Checking backend…</li>
+          </ul>
+          <p id="backendDetail" class="hint">Checking local diagnostics service…</p>
+        </div>
+      </div>
+
+      <div class="grid-3 feature-grid">
+        <article class="card feature-card">
+          <span class="step-number">01</span>
+          <h3>Plan without collisions</h3>
+          <p>
+            Generate a consistent LAN, DHCP pool, static reservation, and radio IP plan.
+            Validation warns about static addresses inside the DHCP pool and subnet mismatches.
+          </p>
+        </article>
+        <article class="card feature-card">
+          <span class="step-number">02</span>
+          <h3>Configure any router</h3>
+          <p>
+            The C6x radios are transparent Layer-2 bridges. Use OpenWrt, an ISP router,
+            pfSense/OPNsense, or any gateway that provides LAN DHCP, DNS, NAT, and internet.
+            An OpenWrt command preset and a generic router checklist are included.
+          </p>
+        </article>
+        <article class="card feature-card">
+          <span class="step-number">03</span>
+          <h3>Verify from both sides</h3>
+          <p>
+            Run read-only ping, TCP port, and route checks against the router, both
+            radios, the receiver-side host, and the internet. Then benchmark with iperf3
+            if both ends have it installed.
+          </p>
+        </article>
+      </div>
+
+      <div class="card highlight-card">
+        <div>
+          <p class="eyebrow">Router question</p>
+          <h2>Can this setup be used with a different router later?</h2>
+        </div>
+        <p>
+          <strong>Yes.</strong> The Mimosa C6x pair forwards Ethernet frames over the air;
+          it does not require a specific router brand. The router on the Sender side only
+          needs to provide the LAN gateway, DHCP server, DNS forwarding, NAT/internet
+          forwarding, and a LAN subnet that does not collide with the upstream network
+          or the Receiver-side hosts. If you swap routers, keep the same general IP plan
+          and update the sender-side router configuration using the generated plan.
+        </p>
+      </div>
+
+      <div class="card safety-card">
+        <div class="safety-icon" aria-hidden="true">!</div>
+        <div>
+          <h3>RF and wiring safety before you start</h3>
+          <ul class="compact-list">
+            <li>Attach the correct antennas on both radios before transmitting power.</li>
+            <li>Keep bench TX power low (the verified lab baseline is <code>-10 dBm</code> conducted) and set the correct regulatory country.</li>
+            <li>Never connect both radios’ LAN ports into the same switch/router while the PtP link is associated — that creates a Layer-2 loop.</li>
+            <li>This portal is read-only for diagnostics and configuration generation. It never asks for radio passwords, Wi-Fi PSKs, or WireGuard private keys.</li>
+            <li>Bind and share this portal only on a trusted LAN. Do not expose it to the internet.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-wizard" class="tab-panel" aria-labelledby="wizard-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Setup wizard</p>
+          <h2 id="wizard-title">Build your link plan</h2>
+          <p class="hint">Values are saved only in this browser’s local storage (never in the repo). Secrets are never saved or sent anywhere.</p>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn small" id="loadDefaultsBtn">Load placeholders</button>
+          <button type="button" class="btn small" id="loadGenericBtn">Start generic plan</button>
+        </div>
+      </div>
+
+      <form id="wizardForm" autocomplete="off" novalidate>
+        <fieldset class="card form-card">
+          <legend>1 · Deployment and router</legend>
+          <p class="hint">This portal is for planning and verification. It does not log in to or modify radios or routers.</p>
+          <div class="form-grid">
+            <label class="field">
+              <span>Site / link name</span>
+              <input type="text" id="siteName" maxlength="64" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Setup scope</span>
+              <select id="deployRole">
+                <option value="full">Full link — both sides</option>
+                <option value="sender">Sender side focus</option>
+                <option value="receiver">Receiver side focus</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Sender-side router type</span>
+              <select id="routerType">
+                <option value="openwrt">OpenWrt (UCI command preset)</option>
+                <option value="generic">Generic router (web UI checklist)</option>
+                <option value="direct">Direct host / no router (no internet sharing)</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="card form-card">
+          <legend>2 · IP plan and DHCP</legend>
+          <p class="hint">Choose a LAN subnet that does not overlap the upstream WAN or any other network. Put management/host statics outside the dynamic DHCP pool.</p>
+          <div class="form-grid two">
+            <label class="field">
+              <span>Router LAN IP</span>
+              <input type="text" id="routerIp" inputmode="decimal" spellcheck="false" placeholder="203.0.113.1">
+            </label>
+            <label class="field">
+              <span>LAN subnet (CIDR)</span>
+              <input type="text" id="lanCidr" inputmode="decimal" spellcheck="false" placeholder="203.0.113.0/24">
+            </label>
+            <label class="field">
+              <span>DHCP pool start</span>
+              <input type="text" id="dhcpStart" inputmode="decimal" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>DHCP pool end</span>
+              <input type="text" id="dhcpEnd" inputmode="decimal" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Sender C6x IP</span>
+              <input type="text" id="senderIp" inputmode="decimal" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Sender MAC (optional, for reservation)</span>
+              <input type="text" id="senderMac" spellcheck="false" placeholder="AA:BB:CC:DD:EE:FF">
+            </label>
+            <label class="field">
+              <span>Receiver C6x IP</span>
+              <input type="text" id="receiverIp" inputmode="decimal" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Receiver MAC (optional, for reservation)</span>
+              <input type="text" id="receiverMac" spellcheck="false" placeholder="AA:BB:CC:DD:EE:FF">
+            </label>
+            <label class="field">
+              <span>Receiver-side workstation / host IP</span>
+              <input type="text" id="workstationIp" inputmode="decimal" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Workstation MAC (optional, for reservation)</span>
+              <input type="text" id="workstationMac" spellcheck="false" placeholder="AA:BB:CC:DD:EE:FF">
+            </label>
+          </div>
+          <div class="validation-box" aria-live="polite">
+            <h3>Plan validation</h3>
+            <ul id="validationList" class="validation-list">
+              <li class="ok">Loading plan…</li>
+            </ul>
+          </div>
+        </fieldset>
+
+        <fieldset class="card form-card">
+          <legend>3 · Radio, SSID, and RF safety</legend>
+          <p class="hint">Use the same SSID and WPA2 passphrase on both radios. The portal never stores or includes the passphrase in the generated plan.</p>
+          <div class="form-grid three">
+            <label class="field">
+              <span>PtP SSID</span>
+              <input type="text" id="ssid" maxlength="32" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Country (ISO 3166-1 alpha-2)</span>
+              <input type="text" id="country" maxlength="2" spellcheck="false" placeholder="IN">
+            </label>
+            <label class="field">
+              <span>Channel width</span>
+              <select id="channelWidth">
+                <option value="20">20 MHz</option>
+                <option value="40">40 MHz</option>
+                <option value="80">80 MHz</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Primary channel</span>
+              <input type="text" id="channel" inputmode="numeric" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Center frequency (MHz)</span>
+              <input type="text" id="frequency" inputmode="numeric" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>TX power (dBm conducted)</span>
+              <input type="text" id="txPower" inputmode="decimal" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Antenna gain (dBi, informational)</span>
+              <input type="text" id="antennaGain" inputmode="decimal" spellcheck="false">
+            </label>
+          </div>
+          <div class="psk-helper">
+            <div>
+              <h3>Local WPA2 passphrase helper</h3>
+              <p class="hint">
+                Generates a random 32-character passphrase in this browser tab for you to copy
+                into both radios’ Web UIs. It is not saved to local storage, not sent to the
+                portal backend, and never appears in the generated plan.
+              </p>
+            </div>
+            <div class="psk-controls">
+              <input type="text" id="pskField" readonly spellcheck="false" autocomplete="off" aria-label="Locally generated WPA2 passphrase" placeholder="Click generate, then copy to both radios">
+              <button type="button" class="btn small primary" id="generatePskBtn">Generate</button>
+              <button type="button" class="btn small" id="copyPskBtn">Copy</button>
+              <button type="button" class="btn small ghost" id="clearPskBtn">Clear</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="card form-card">
+          <legend>4 · Optional WireGuard overlay</legend>
+          <label class="checkbox-field">
+            <input type="checkbox" id="wgEnabled">
+            <span>Include WireGuard server/client steps in the generated plan</span>
+          </label>
+          <p class="hint">
+            Keys are generated on the devices themselves with <code>wg genkey</code>; this
+            portal shows placeholders only. A LAN endpoint works over the router LAN, Wi-Fi,
+            and PtP path. Remote access from another network needs upstream port forwarding
+            or DDNS.
+          </p>
+          <div id="wgFields" class="form-grid two">
+            <label class="field">
+              <span>Router WireGuard IP</span>
+              <input type="text" id="wgRouterIp" inputmode="decimal" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Client WireGuard IP</span>
+              <input type="text" id="wgClientIp" inputmode="decimal" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>UDP listen port</span>
+              <input type="text" id="wgPort" inputmode="numeric" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Client endpoint (router IP:port)</span>
+              <input type="text" id="wgEndpoint" spellcheck="false" placeholder="203.0.113.1:51820">
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="action-bar card">
+          <p class="hint" id="autosaveStatus">Changes stay in this browser only.</p>
+          <div class="action-buttons">
+            <button type="button" class="btn primary" data-goto="output">View generated config</button>
+            <button type="button" class="btn" data-goto="checks">Test live reachability</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section id="tab-checks" class="tab-panel" aria-labelledby="checks-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Read-only diagnostics</p>
+          <h2 id="checks-title">Live link checks</h2>
+          <p class="hint">
+            Checks run on the machine hosting this portal using ping, TCP connect, and route
+            lookup. Open the portal URL from the other side of the link to test from there too.
+          </p>
+        </div>
+      </div>
+
+      <div id="backendNotice" class="notice" role="status">Checking diagnostics backend…</div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Plan targets</h3>
+            <p class="hint">Targets come from the current setup wizard values.</p>
+          </div>
+          <button type="button" class="btn primary" id="runPlanChecksBtn" disabled>Run checks</button>
+        </div>
+        <div id="planCheckTargets" class="target-chips"></div>
+        <div id="planCheckResults" class="results-wrap" aria-live="polite">
+          <p class="muted">No checks run yet.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Custom check</h3>
+            <p class="hint">Test one host and up to six TCP ports, for example a radio Web UI on port 443 or WireGuard UDP reachability (TCP only).</p>
+          </div>
+        </div>
+        <div class="custom-check-row">
+          <label class="field">
+            <span>Host or IP</span>
+            <input type="text" id="customHost" spellcheck="false" placeholder="192.0.2.240">
+          </label>
+          <label class="field">
+            <span>TCP ports (comma-separated, optional)</span>
+            <input type="text" id="customPorts" spellcheck="false" placeholder="443,80">
+          </label>
+          <button type="button" class="btn primary" id="runCustomCheckBtn" disabled>Check</button>
+        </div>
+        <div id="customCheckResult" class="results-wrap" aria-live="polite"></div>
+      </div>
+
+      <div class="card info-card">
+        <h3>What the checks mean</h3>
+        <ul class="compact-list">
+          <li><strong>Ping:</strong> replies to two ICMP echoes from the portal host. Some devices or firewalls block ICMP, so a failed ping is not proof the device is offline.</li>
+          <li><strong>TCP:</strong> whether a TCP connection opens to the selected port from the portal host. UDP/WireGuard ports are not testable over TCP.</li>
+          <li><strong>Route:</strong> which local interface/route the portal host would use for the target. This helps catch traffic leaking onto Wi-Fi instead of the PtP Ethernet path.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="tab-output" class="tab-panel" aria-labelledby="output-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Generated plan</p>
+          <h2 id="output-title">Copy or download your setup guide</h2>
+          <p class="hint">The plan contains configuration values and commands only — no PSK, passwords, or private keys.</p>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn primary" id="copyPlanBtn">Copy Markdown</button>
+          <button type="button" class="btn" id="downloadMarkdownBtn">Download .md</button>
+          <button type="button" class="btn" id="downloadJsonBtn">Download .json</button>
+        </div>
+      </div>
+      <div class="card output-card">
+        <div class="output-meta">
+          <span id="outputStatus" class="hint">Generated from current wizard values.</span>
+          <span class="badge subtle">No secrets included</span>
+        </div>
+        <pre id="planPreview" class="plan-preview" tabindex="0"></pre>
+      </div>
+    </section>
+
+    <section id="tab-guide" class="tab-panel" aria-labelledby="guide-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Complete walkthrough</p>
+          <h2 id="guide-title">Every step, from power to verification</h2>
+          <p class="hint">Use this as the short field checklist; the generated plan fills in your exact values.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card guide-card">
+          <span class="step-number">1</span>
+          <h3>Open the portal (no manual server needed)</h3>
+          <p><strong>Recommended:</strong> open the router-embedded copy at <code>http://&lt;router-lan-ip&gt;/ptp/</code>. Install it once with the deploy script (LuCI stays untouched):</p>
+          <pre class="code-block">./scripts/deploy_router_portal.sh &lt;router-ip&gt;</pre>
+          <p>No Python server is required after that. A static GitHub Pages copy works for planning on any device; live checks need the router CGI or the optional local server: <code>python3 website/server.py --host 0.0.0.0 --port 8080</code>. Use a trusted LAN only.</p>
+        </article>
+
+        <article class="card guide-card">
+          <span class="step-number">2</span>
+          <h3>Decide the IP plan</h3>
+          <p>Pick a LAN subnet that does not overlap the upstream WAN or existing networks. Keep the router at <code>.1</code>, management statics outside the DHCP pool, and add DHCP reservations for the radios and receiver-side host.</p>
+          <p>Use the wizard’s validation list to catch collisions or subnet mistakes before applying anything.</p>
+        </article>
+
+        <article class="card guide-card">
+          <span class="step-number">3</span>
+          <h3>Wire the bench safely</h3>
+          <ul class="compact-list">
+            <li>Sender C6x Ethernet/PoE → Sender PoE injector <strong>PoE</strong> port; injector <strong>LAN</strong> → sender-side router LAN.</li>
+            <li>Receiver C6x Ethernet/PoE → Receiver PoE injector <strong>PoE</strong> port; injector <strong>LAN</strong> → receiver-side router <strong>WAN</strong> port.</li>
+            <li>Receiver-side router <strong>LAN</strong> port → workstation/clients (separate RX LAN subnet; router provides NAT/DHCP/Wi-Fi).</li>
+            <li>Attach antennas to both radios before powering TX. Do not connect both sides’ LAN ports to the same switch/router while associated.</li>
+            <li>TX router WAN → upstream network; keep NAT/masquerade enabled. Keep RX LAN and TX LAN subnets different.</li>
+          </ul>
+        </article>
+
+        <article class="card guide-card">
+          <span class="step-number">4</span>
+          <h3>Configure both C6x radios</h3>
+          <ol class="compact-list numbered">
+            <li>Connect to each radio’s management interface using owner-provided credentials (HTTPS Web UI; use the factory-default management address printed in your radio’s documentation).</li>
+            <li>Set the radio management IP/mask from the plan, local management only (no default gateway needed).</li>
+            <li>Sender: Point-to-Point AP/Sender mode, SSID, WPA2-PSK, channel/width/frequency, country, low TX power, auto-power off.</li>
+            <li>Receiver: Point-to-Point client/STA mode, same SSID and WPA2-PSK, channel follows the AP, matching country and low TX power.</li>
+            <li>Save/apply and reboot; confirm the plan’s new management IP responds and the old address is gone.</li>
+          </ol>
+        </article>
+
+        <article class="card guide-card">
+          <span class="step-number">5</span>
+          <h3>Configure both OpenWrt routers</h3>
+          <p>Use the generated plan, the sanitized templates in <code>templates/openwrt/</code>, or a generic router checklist. In short:</p>
+          <ul class="compact-list">
+            <li><strong>TX router:</strong> set its LAN IP/subnet, DHCP pool/reservations for the two C6x radios, and internet WAN (DHCP/static + NAT + LAN→WAN + DNS). Optionally add WPA2 Wi-Fi on the TX LAN.</li>
+            <li><strong>RX router:</strong> WAN via DHCP from the TX router side (the PtP link is transparent L2); LAN on a different subnet with its own DHCP, NAT, and WPA2 Wi-Fi SSIDs.</li>
+            <li>Do not set both routers to the same LAN address/subnet, and never bridge RX LAN back into the TX LAN while the PtP link is associated. Any router brand works if it provides these services.</li>
+          </ul>
+        </article>
+
+        <article class="card guide-card">
+          <span class="step-number">6</span>
+          <h3>Verify association, sharing, and speed</h3>
+          <ul class="compact-list">
+            <li>Check both radio UIs: Sender shows 1 associated client, Receiver shows the Sender peer, live channel matches, TX power is still low.</li>
+            <li>Run the portal’s live checks: router, both radios, receiver-side host, and internet.</li>
+            <li>Verify internet and DNS from the receiver-side host. A DHCP discover from the Receiver side should get an offer from the router.</li>
+            <li>Optional speed test: <code>iperf3 -s</code> on the receiver-side host, then <code>iperf3 -c &lt;host-ip&gt; -t 8</code> from the sender-side router/host (and repeat with <code>-R</code>).</li>
+          </ul>
+        </article>
+
+        <article class="card guide-card">
+          <span class="step-number">7</span>
+          <h3>Optional WireGuard overlay</h3>
+          <p>Generate keys locally on each device with <code>wg genkey</code>, place the peer public keys in the router/client configs from the generated plan, include <code>wg0</code> in the router firewall appropriately, and allow the UDP listen port on WAN only if remote access is intended and upstream port forwarding/DDNS exists.</p>
+          <p>Keep WireGuard configs mode <code>600</code> and outside Git. Never reuse the lab endpoint from an external network without a real public path.</p>
+        </article>
+
+        <article class="card guide-card">
+          <span class="step-number">8</span>
+          <h3>Operate and document</h3>
+          <p>Record only non-secret settings and sanitized logs. Keep the WPA2 PSK and WireGuard private keys outside the repository. Re-check the validation checklist whenever you change subnet, router, or physical wiring.</p>
+          <p class="link-row">
+            <a href="https://github.com/antik1108/Mimosa_C6x_unlocked/blob/main/docs/setup-runbook.md" target="_blank" rel="noopener">Runbook</a>
+            <a href="https://github.com/antik1108/Mimosa_C6x_unlocked/blob/main/docs/topology-and-ip-plan.md" target="_blank" rel="noopener">Topology &amp; IP plan</a>
+            <a href="https://github.com/antik1108/Mimosa_C6x_unlocked/blob/main/docs/web-portal.md" target="_blank" rel="noopener">Portal guide</a>
+            <a href="https://github.com/antik1108/Mimosa_C6x_unlocked/blob/main/docs/security-checklist.md" target="_blank" rel="noopener">Security checklist</a>
+          </p>
+        </article>
+      </div>
+
+      <div class="card safety-card">
+        <div class="safety-icon" aria-hidden="true">!</div>
+        <div>
+          <h3>Troubleshooting quick hits</h3>
+          <ul class="compact-list">
+            <li><strong>Portal not reachable:</strong> for the router-hosted copy confirm <code>/www/ptp/index.html</code> and <code>/www/cgi-bin/ptp-check</code> exist and uhttpd is running; for the laptop server confirm host firewall allows the port (for example TCP 8080), both hosts are on the LAN/PtP path, and the portal binds <code>0.0.0.0</code>.</li>
+            <li><strong>Live checks offline:</strong> GitHub Pages/static copies cannot run ping/TCP/route checks; open the router-hosted copy at <code>http://&lt;router-lan-ip&gt;/ptp/</code> or use <code>website/server.py</code>.</li>
+            <li><strong>No internet on Receiver side:</strong> check router WAN, NAT masquerade, DNS, and that the workstation gateway is the router LAN IP.</li>
+            <li><strong>Radio unreachable:</strong> check management IP/mask, wired route, PoE injector LAN port, and try pinging from the portal’s live checks.</li>
+            <li><strong>Link won’t associate:</strong> verify SSID, WPA2 passphrase, country/regulatory region, channel width/frequency, mode, and antennas on both radios.</li>
+            <li><strong>Slow or asymmetric throughput:</strong> confirm the PtP traffic split, low TX power/bench distance, antenna alignment, and run forward/reverse iperf3 tests.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Mimosa C6x PtP Setup Portal · Credentials, PSKs, and private keys are never stored or
+      transmitted by this portal · <span id="footerBackend">checking backend…</span>
+    </p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

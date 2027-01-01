@@ -1,0 +1,11 @@
+===== Mimosa C6x preflight (sanitized example) =====
+# RFC 5737 documentation addresses and placeholder MAC only.
+Target: 192.0.2.240
+Interface: eth0 UP 192.0.2.250/24
+Route to target: 192.0.2.240 dev eth0 src 192.0.2.250
+Neighbor entry: 192.0.2.240 dev eth0 lladdr AA:BB:CC:DD:EE:FF REACHABLE
+ICMP: 3/3 replies
+TCP 443: OPEN (HTTPS Web UI reachable)
+HTTP: no response (expected; Mimosa Web UI is HTTPS)
+HTTPS GET /: HTTP 200 (TLS certificate not verified; reachability only)
+Result: REACHABLE

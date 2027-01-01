@@ -1,0 +1,8 @@
+# Reference low-power Mimosa C6x bench result (sanitized; no real hosts/IPs)
+# RF baseline: 20 MHz, 5520 MHz / ch 104, -10 dBm, IN
+Server side: receiver-side endpoint (RFC 5737 example 192.0.2.250)
+Client side: sender-side endpoint (RFC 5737 example 192.0.2.1)
+Forward TCP sender -> receiver: ~20.7 Mbit/s
+Reverse TCP receiver -> sender: ~10.9 Mbit/s
+Note: low bench TX power and short range; results vary with alignment,
+distance, channel conditions, and host performance.

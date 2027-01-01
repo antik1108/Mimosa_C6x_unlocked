@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1040" viewBox="0 0 1500 1040" role="img" aria-labelledby="title desc">
+<title id="title">Mimosa C6x PtP + OpenWrt verified architecture</title>
+<desc id="desc">TX and RX OpenWrt routers, two PoE injectors, two Mimosa C6x radios, Ethernet runs E1-E6, and safe RF baseline.</desc>
+<defs>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/></marker>
+  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#059669"/></marker>
+  <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#7c3aed"/></marker>
+  <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#d97706"/></marker>
+  <style>
+    text { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; }
+  </style>
+</defs>
+<rect x="0" y="0" width="1500" height="1040" fill="#ffffff"/>
+<text x="750.0" y="42" text-anchor="middle" font-size="30" font-weight="800" fill="#0f172a">Mimosa C6x PtP + OpenWrt — Verified Architecture</text>
+<text x="750.0" y="70" text-anchor="middle" font-size="15" fill="#475569">Sanitized public diagram · placeholders only · TX and RX OpenWrt routers · two PoE injectors · all Ethernet runs E1–E6</text>
+
+<rect x="30" y="95" width="590" height="700" rx="18" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+<text x="55" y="128" font-size="18" font-weight="800" fill="#1d4ed8">TX / SENDER SIDE</text>
+<rect x="880" y="95" width="590" height="700" rx="18" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+<text x="905" y="128" font-size="18" font-weight="800" fill="#047857">RX / RECEIVER SIDE</text>
+<rect x="65" y="170" width="210" height="90" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+<text x="170.0" y="198" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Upstream router</text>
+<text x="170.0" y="222" text-anchor="middle" font-size="14" fill="#334155">WAN uplink source</text>
+<text x="170.0" y="242" text-anchor="middle" font-size="14" fill="#334155">DNS / internet</text>
+<rect x="335" y="165" width="250" height="125" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="460.0" y="193" text-anchor="middle" font-size="19" font-weight="700" fill="#1e3a8a">TX OpenWrt router</text>
+<text x="460.0" y="217" text-anchor="middle" font-size="13" fill="#334155">LAN gateway: &lt;TX_LAN_IP&gt;</text>
+<text x="460.0" y="237" text-anchor="middle" font-size="13" fill="#334155">WAN DHCP • NAT/masquerade</text>
+<text x="460.0" y="257" text-anchor="middle" font-size="13" fill="#334155">DHCP/DNS • lan -&gt; wan</text>
+<text x="460.0" y="277" text-anchor="middle" font-size="13" fill="#334155">Wi-Fi APs 2.4/5 GHz (WPA2)</text>
+<rect x="335" y="355" width="250" height="110" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="460.0" y="383" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">TX PoE injector</text>
+<text x="460.0" y="407" text-anchor="middle" font-size="14" fill="#334155">DATA/LAN port ← TX router LAN</text>
+<text x="460.0" y="427" text-anchor="middle" font-size="14" fill="#334155">PoE port -&gt; TX C6x</text>
+<rect x="335" y="545" width="250" height="150" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="460.0" y="573" text-anchor="middle" font-size="19" font-weight="700" fill="#7f1d1d">TX Mimosa C6x</text>
+<text x="460.0" y="597" text-anchor="middle" font-size="14" fill="#334155">PtP AP / Sender</text>
+<text x="460.0" y="617" text-anchor="middle" font-size="14" fill="#334155">Management: &lt;TX_RADIO_IP&gt;</text>
+<text x="460.0" y="637" text-anchor="middle" font-size="14" fill="#334155">20 MHz • 5520 MHz / ch 104</text>
+<text x="460.0" y="657" text-anchor="middle" font-size="14" fill="#334155">-10 dBm • country IN</text>
+<text x="460.0" y="677" text-anchor="middle" font-size="14" fill="#334155">WPA2-PSK (key outside repo)</text>
+<rect x="65" y="545" width="210" height="120" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="170.0" y="573" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">TX router Wi-Fi clients</text>
+<text x="170.0" y="597" text-anchor="middle" font-size="13" fill="#334155">Optional 2.4/5 GHz WPA2</text>
+<text x="170.0" y="617" text-anchor="middle" font-size="13" fill="#334155">Separate from PtP radio</text>
+<text x="170.0" y="637" text-anchor="middle" font-size="13" fill="#334155">Bridged to TX LAN</text>
+<rect x="925" y="165" width="240" height="125" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+<text x="1045.0" y="193" text-anchor="middle" font-size="19" font-weight="700" fill="#065f46">RX OpenWrt router</text>
+<text x="1045.0" y="217" text-anchor="middle" font-size="13" fill="#334155">LAN gateway: &lt;RX_LAN_IP&gt;</text>
+<text x="1045.0" y="237" text-anchor="middle" font-size="13" fill="#334155">WAN DHCP from TX router</text>
+<text x="1045.0" y="257" text-anchor="middle" font-size="13" fill="#334155">NAT/masquerade • lan -&gt; wan</text>
+<text x="1045.0" y="277" text-anchor="middle" font-size="13" fill="#334155">Wi-Fi APs 2.4/5 GHz (WPA2)</text>
+<rect x="1225" y="165" width="215" height="125" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+<text x="1332.5" y="193" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Receiver-side workstation</text>
+<text x="1332.5" y="217" text-anchor="middle" font-size="13" fill="#334155">Wired Ethernet client</text>
+<text x="1332.5" y="237" text-anchor="middle" font-size="13" fill="#334155">DHCP from RX router</text>
+<text x="1332.5" y="257" text-anchor="middle" font-size="13" fill="#334155">Wi-Fi clients also served</text>
+<rect x="925" y="355" width="240" height="110" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="1045.0" y="383" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">RX PoE injector</text>
+<text x="1045.0" y="407" text-anchor="middle" font-size="14" fill="#334155">PoE port -&gt; RX C6x</text>
+<text x="1045.0" y="427" text-anchor="middle" font-size="14" fill="#334155">DATA/LAN port -&gt; RX router WAN</text>
+<rect x="925" y="545" width="250" height="150" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="1050.0" y="573" text-anchor="middle" font-size="19" font-weight="700" fill="#7f1d1d">RX Mimosa C6x</text>
+<text x="1050.0" y="597" text-anchor="middle" font-size="14" fill="#334155">PtP Client / Receiver</text>
+<text x="1050.0" y="617" text-anchor="middle" font-size="14" fill="#334155">Management: &lt;RX_RADIO_IP&gt;</text>
+<text x="1050.0" y="637" text-anchor="middle" font-size="14" fill="#334155">20 MHz • 5520 MHz / ch 104</text>
+<text x="1050.0" y="657" text-anchor="middle" font-size="14" fill="#334155">-10 dBm • country IN</text>
+<text x="1050.0" y="677" text-anchor="middle" font-size="14" fill="#334155">Follows TX AP channel</text>
+<rect x="1225" y="545" width="215" height="120" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="1332.5" y="573" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">RX router Wi-Fi clients</text>
+<text x="1332.5" y="597" text-anchor="middle" font-size="13" fill="#334155">Optional 2.4/5 GHz WPA2</text>
+<text x="1332.5" y="617" text-anchor="middle" font-size="13" fill="#334155">Bridged to RX LAN</text>
+<text x="1332.5" y="637" text-anchor="middle" font-size="13" fill="#334155">Verified DHCP/DNS/internet</text>
+<path d="M 275 215 L 335 215" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrowBlue)"/>
+<text x="305" y="202" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">E1</text>
+<path d="M 460 290 L 460 355" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrowBlue)"/>
+<text x="470" y="326" font-size="13" font-weight="700" fill="#1e40af">E2</text>
+<text x="470" y="342" font-size="11" fill="#475569">LAN -&gt; DATA/LAN</text>
+<path d="M 460 465 L 460 545" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrowBlue)"/>
+<text x="470" y="500" font-size="13" font-weight="700" fill="#1e40af">E3</text>
+<text x="470" y="516" font-size="11" fill="#475569">PoE + Ethernet</text>
+<path d="M 335 275 L 285 275 L 285 605 L 275 605" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#arrowPurple)"/>
+<text x="280" y="445" text-anchor="end" font-size="12" fill="#6d28d9" transform="rotate(-90 280 445)">TX router Wi-Fi (2.4/5 GHz, WPA2)</text>
+<path d="M 585 620 L 925 620" fill="none" stroke="#d97706" stroke-width="3.2" stroke-dasharray="8 6" marker-end="url(#arrowOrange)"/>
+<rect x="635" y="560" width="230" height="118" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="750" y="586" text-anchor="middle" font-size="16" font-weight="800" fill="#92400e">PtP 5 GHz RF link</text>
+<text x="750" y="610" text-anchor="middle" font-size="13" fill="#78350f">20 MHz · 5520 MHz / ch 104</text>
+<text x="750" y="631" text-anchor="middle" font-size="13" fill="#78350f">TX power -10 dBm · IN</text>
+<text x="750" y="652" text-anchor="middle" font-size="13" fill="#78350f">WPA2-PSK • transparent L2</text>
+<path d="M 1045 465 L 1045 545" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+<text x="1055" y="500" font-size="13" font-weight="700" fill="#065f46">E4</text>
+<text x="1055" y="516" font-size="11" fill="#475569">PoE + Ethernet</text>
+<path d="M 1045 355 L 1045 290" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+<text x="1055" y="321" font-size="13" font-weight="700" fill="#065f46">E5</text>
+<text x="1055" y="337" font-size="11" fill="#475569">DATA/LAN -&gt; WAN</text>
+<path d="M 1165 225 L 1225 225" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+<text x="1195" y="212" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">E6</text>
+<path d="M 1165 275 L 1195 275 L 1195 605 L 1225 605" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#arrowPurple)"/>
+<text x="1210" y="445" text-anchor="end" font-size="12" fill="#6d28d9" transform="rotate(-90 1210 445)">RX router Wi-Fi (2.4/5 GHz, WPA2)</text>
+<text x="55" y="745" font-size="13" fill="#1e3a8a" font-weight="700">TX LAN subnet A: static gateway, DHCP pool + C6x reservations</text>
+<text x="55" y="766" font-size="12" fill="#475569">Router-hosted portal: http://&lt;TX_LAN_IP&gt;/ptp/ • LuCI untouched</text>
+<text x="905" y="745" font-size="13" fill="#065f46" font-weight="700">RX LAN subnet B (different from TX): own DHCP/NAT/Wi-Fi</text>
+<text x="905" y="766" font-size="12" fill="#475569">Router-hosted portal: http://&lt;RX_LAN_IP&gt;/ptp/ • LuCI untouched</text>
+<rect x="30" y="815" width="1440" height="190" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="55" y="845" font-size="17" font-weight="800" fill="#0f172a">Ethernet run map (all links)</text>
+<text x="65" y="878" font-size="14" font-family="DejaVu Sans, Arial, sans-serif" fill="#334155">E1  Upstream router LAN  -&gt;  TX OpenWrt router WAN</text>
+<text x="65" y="898" font-size="14" font-family="DejaVu Sans, Arial, sans-serif" fill="#334155">E2  TX router LAN  -&gt;  TX PoE injector DATA/LAN</text>
+<text x="65" y="918" font-size="14" font-family="DejaVu Sans, Arial, sans-serif" fill="#334155">E3  TX PoE injector PoE  -&gt;  TX C6x Ethernet/PoE</text>
+<text x="65" y="938" font-size="14" font-family="DejaVu Sans, Arial, sans-serif" fill="#334155">E4  RX C6x Ethernet/PoE  -&gt;  RX PoE injector PoE</text>
+<text x="65" y="958" font-size="14" font-family="DejaVu Sans, Arial, sans-serif" fill="#334155">E5  RX PoE injector DATA/LAN  -&gt;  RX OpenWrt router WAN</text>
+<text x="65" y="978" font-size="14" font-family="DejaVu Sans, Arial, sans-serif" fill="#334155">E6  RX router LAN  -&gt;  receiver-side workstation / clients</text>
+<text x="760" y="878" font-size="14" fill="#334155">RF  TX C6x AP  &lt;-&gt;  RX C6x client over 5 GHz PtP bridge</text>
+<text x="760" y="898" font-size="14" fill="#334155">RF baseline: 20 MHz, 5520 MHz / ch 104, -10 dBm, IN</text>
+<text x="760" y="918" font-size="14" fill="#334155">Router Wi-Fi: TX 2.4/5 GHz + RX 2.4/5 GHz WPA2 APs</text>
+<text x="760" y="938" font-size="14" fill="#334155">TX/RX LANs are different subnets; no L2 loop while associated</text>
+<text x="760" y="958" font-size="14" fill="#334155">No real IPs, MACs, SSIDs, PSKs, or keys in this diagram</text>
+<text x="760" y="978" font-size="14" fill="#334155">Actual lab addresses live only in owner&#x27;s private local notes</text>
+</svg>

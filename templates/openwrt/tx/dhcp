@@ -1,0 +1,41 @@
+# /etc/config/dhcp — TX (sender-side) OpenWrt router template
+# Replace placeholders locally; never commit real MACs, addresses or leases.
+
+config dnsmasq
+	option domainneeded '1'
+	option localise_queries '1'
+	option rebind_protection '1'
+	option local '/lan/'
+	option domain 'lan'
+	option expandhosts '1'
+	option authoritative '1'
+	option readethers '1'
+	option leasefile '/tmp/dhcp.leases'
+	option resolvfile '/tmp/resolv.conf.d/resolv.conf.auto'
+	option localservice '1'
+
+config dhcp 'lan'
+	option interface 'lan'
+	option start '100'
+	option limit '140'
+	option leasetime '12h'
+	option dhcpv4 'server'
+	option dhcpv6 'server'
+	option ra 'server'
+	option ra_slaac '1'
+
+config dhcp 'wan'
+	option interface 'wan'
+	option ignore '1'
+
+# Static reservations for the two Mimosa C6x management addresses on the
+# TX LAN subnet. Replace placeholder names/values from your local notes.
+config host
+	option name 'mimosa-c6x-sender'
+	option mac '__TX_RADIO_MAC__'
+	option ip '__TX_RADIO_IP__'
+
+config host
+	option name 'mimosa-c6x-receiver'
+	option mac '__RX_RADIO_MAC__'
+	option ip '__RX_RADIO_IP__'

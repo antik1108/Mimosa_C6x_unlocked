@@ -1,0 +1,40 @@
+# /etc/config/wireless — TX (sender-side) OpenWrt router Wi-Fi template
+# This is the router's client-facing Wi-Fi, separate from the Mimosa C6x PtP
+# radio. Replace placeholders locally; never commit real passphrases.
+# Check your board's radio paths and supported modes before applying.
+
+config wifi-device 'radio0'
+	option type 'mac80211'
+	option path '__TX_2G_RADIO_PATH__'
+	option band '2g'
+	option channel 'auto'
+	option htmode 'HE20'
+	option cell_density '0'
+	option country 'IN'
+	option disabled '0'
+
+config wifi-iface 'wifi_tx_2g'
+	option device 'radio0'
+	option network 'lan'
+	option mode 'ap'
+	option ssid '__TX_WIFI_2G_SSID__'
+	option encryption 'psk2'
+	option key '__TX_WIFI_KEY__'
+
+config wifi-device 'radio1'
+	option type 'mac80211'
+	option path '__TX_5G_RADIO_PATH__'
+	option band '5g'
+	option channel 'auto'
+	option htmode 'HE80'
+	option cell_density '0'
+	option country 'IN'
+	option disabled '0'
+
+config wifi-iface 'wifi_tx_5g'
+	option device 'radio1'
+	option network 'lan'
+	option mode 'ap'
+	option ssid '__TX_WIFI_5G_SSID__'
+	option encryption 'psk2'
+	option key '__TX_WIFI_KEY__'

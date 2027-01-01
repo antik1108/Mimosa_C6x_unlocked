@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# Secrets & credentials — NEVER commit these
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+secrets/
+*.secret
+*.key
+*.pem
+*.p12
+*.pfx
+*credentials*
+*password*
+*passwd*
+*psk*
+wpa_passphrase*
+mimosa-config-export*
+config-backups/
+config-backup/
+
+# ---------------------------------------------------------------------------
+# Raw packet captures (keep sanitized text/JSON logs in logs/)
+# ---------------------------------------------------------------------------
+*.pcap
+*.pcapng
+*.cap
+*.raw
+snoop*
+
+# ---------------------------------------------------------------------------
+# Temporary files, OS/editor junk, caches
+# ---------------------------------------------------------------------------
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.cache/
+tmp/
+
+# ---------------------------------------------------------------------------
+# Local tooling environments (if added later)
+# ---------------------------------------------------------------------------
+.venv/
+__pycache__/
+node_modules/
+
+# Note: logs/ is intentionally tracked. Keep only sanitized logs there and
+# review any capture before sharing the repository publicly.
